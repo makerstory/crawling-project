@@ -3,7 +3,7 @@ name: Daily Crawling
 on:
   schedule:
     # 한국 시간 매일 오전 9시 실행 (UTC 기준 0시 0분)
-    # 시간을 바꾸고 싶다면 앞의 숫자를 변경하세요 (예: '30 23 * * *' -> 한국 시간 오전 8시 30분)
+    # 오후 5시 실행을 원하시면 '0 8 * * *'으로 두세요.
     - cron: '0 8 * * *'
   workflow_dispatch: # 수동 실행 버튼 활성화 (테스트용)
 
@@ -17,17 +17,18 @@ jobs:
     steps:
       # 1. 저장소의 코드를 내려받음
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
-      # 2. 파이썬 설치 (3.9 버전)
+      # 2. 파이썬 설치 (3.12 버전)
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.9'
+          python-version: '3.12'
 
       # 3. 라이브러리 설치
       - name: Install dependencies
         run: |
+          pip install --upgrade pip
           pip install -r requirements.txt
 
       # 4. 크롤러 실행 (환경변수 주입)
@@ -43,9 +44,9 @@ jobs:
         run: |
           git config --global user.name 'GitHub Action'
           git config --global user.email 'action@github.com'
-          
+
           # sent_posts.json 파일이 있는지 확인하고 git에 추가
           git add sent_posts.json
-          
+
           # 변경사항이 있는지 확인 (없으면 에러 없이 넘어감)
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update sent_posts.json [skip ci]" && git push)
